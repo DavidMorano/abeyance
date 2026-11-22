@@ -463,7 +463,7 @@ int		fd ;
 	{
 	    debugprintf("resolves_procid: tar groupname=%s\n",groupname) ;
 	    debugprintf("resolves_procid: tar username=%s\n",idp->username) ;
-	    debugprintf("resolves_procid: tar uid=%d\n",idp->uid) ;
+	    debugprintf("resolves_procid: tar uid=%d\n",idp->ruid) ;
 	    if (admins != nullptr) {
 	        int	i ;
 	        for (i = 0 ; admins[i] != nullptr ; i += 1)
@@ -528,9 +528,7 @@ ret0:
 #endif
 
 	return (rs >= 0) ? wlen : rs ;
-}
-/* end subroutine (resolves_procid) */
-
+} /* end subroutine (resolves_procid) */
 
 int resolvesid_load(idp,un,gn,uid,gid)
 RESOLVES_ID		*idp ;
@@ -545,27 +543,23 @@ gid_t		gid ;
 	    return SR_FAULT ;
 
 	memset(idp,0,sizeof(RESOLVES_ID)) ;
-	idp->uid = uid ;
-	idp->gid = gid ;
+	idp->ruid = uid ;
+	idp->rgid = gid ;
 	idp->username = un ;
 	idp->groupname = gn ;
 
 	return SR_OK ;
-}
-/* end subroutine (resolvesid_load) */
+} /* end subroutine (resolvesid_load) */
 
 
 /* private subroutines */
-
 
 local int resolves_mapfind(op,daytime)
 RESOLVES		*op ;
 time_t		daytime ;
 {
 	int	rs ;
-
 	char	mapfname[MAXPATHLEN + 1] ;
-
 
 	mapfname[0] = '\0' ;
 	rs = resolves_mapfname(op,mapfname) ;
@@ -827,8 +821,8 @@ RESOLVES_ID		*idp ;
 	    el = -1 ;
 	    switch (i) {
 	    case envstr_uid:
-	        if (idp->uid >= 0) {
-	            uv = idp->uid ;
+	        if (idp->ruid >= 0) {
+	            uv = idp->ruid ;
 	            rs = ctdecui(digbuf,DIGBUFLEN,uv) ;
 	            if (rs >= 0) {
 	                rs = sncpy4(envbuf,envlen,pre,envstrs[i],"=",digbuf) ;
@@ -837,8 +831,8 @@ RESOLVES_ID		*idp ;
 	        }
 	        break ;
 	    case envstr_gid:
-	        if (idp->gid >= 0) {
-	            uv = idp->gid ;
+	        if (idp->rgid >= 0) {
+	            uv = idp->rgid ;
 	            rs = ctdecui(digbuf,DIGBUFLEN,uv) ;
 	            if (rs >= 0) {
 	                rs = sncpy4(envbuf,envlen,pre,envstrs[i],"=",digbuf) ;
@@ -916,13 +910,13 @@ char		*ubuf ;
 
 	if (idp->groupname[0] == '\0') return SR_INVALID ;
 
-	if ((rs >= 0) && (idp->uid < 0)) {
-	    idp->uid = getuid() ;
+	if ((rs >= 0) && (idp->ruid < 0)) {
+	    idp->ruid = getuid() ;
 	}
 
-	if ((rs >= 0) && (idp->gid < 0)) {
+	if ((rs >= 0) && (idp->rgid < 0)) {
 	    rs = getgid_group(idp->groupname,-1) ;
-	    idp->gid = rs ;
+	    idp->rgid = rs ;
 	}
 
 #if	CF_DEBUGS
@@ -936,11 +930,11 @@ char		*ubuf ;
 		ubuf[0] = '\0' ;
 #if	CF_FINDUID
  	 	if ((tun == nullptr) || (tun[0] == '\0')) {
-		    rs = resolves_ufindlook(op,ubuf,idp->uid) ;
+		    rs = resolves_ufindlook(op,ubuf,idp->ruid) ;
 		}
 #endif /* CF_FINDUID */
 		if (rs == SR_OK)
-	            rs = getusername(ubuf,USERNAMELEN,idp->uid) ;
+	            rs = getusername(ubuf,USERNAMELEN,idp->ruid) ;
 	        idp->username = ubuf ;
 	    }
 	}
