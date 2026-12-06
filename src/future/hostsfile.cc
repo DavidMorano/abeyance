@@ -2,7 +2,7 @@
 /* charset=ISO8859-1 */
 /* lang=C++20 (conformance reviewed) */
 
-/* perform access table file related functions */
+/* access facility for the local system HOSTS database */
 /* version %I% last-modified %G% */
 
 
@@ -32,13 +32,10 @@
 #include	<sys/stat.h>
 #include	<unistd.h>
 #include	<fcntl.h>
-#include	<ctime>
-#include	<cstddef>		/* |nullptr_t| */
-#include	<cstdlib>
-#include	<cstring>
-#include	<algorithm>		/* |min(3c++)| + |max(3c++)| */
-#include	<usystem.h>
-#include	<bfile.h>
+#include	<ctime>			/* CSTD */
+#include	<cstddef>		/* CSTD */
+#include	<cstdlib>		/* CSTD */
+#include	<algorithm>		/* C++STD |min(3c++)| + |max(3c++)| */
 #include	<field.h>
 #include	<fieldterminit.hh>
 #include	<vecitem.h>
@@ -49,7 +46,8 @@
 #include	<strtab.h>
 #include	<rectab.h>
 #include	<hash.h>
-#include	<localmisc.h>
+#include	<localmisc.h>		/* LIBU */
+#include	<bfile.h>		/* LIBB */
 
 #include	"hostsfile.h"
 
@@ -72,10 +70,8 @@
 
 /* imported namespaces */
 
-using std::nullptr_t ;			/* type */
 using std::min ;			/* subroutine-template */
 using std::max ;			/* subroutine-template */
-using std::nothrow ;			/* constant */
 
 
 /* local typedefs */
@@ -97,24 +93,24 @@ typedef hostsfile_ent	ent ;
 template<typename ... Args>
 local int hostsfile_ctor(hostsfile *op,Args ... args) noex {
     	HOSTFILE	*hop = op ;
+	cnullptr	np{} ;
+	cnothrow	nt{} ;
 	int		rs = SR_FAULT ;
 	if (op && (args && ...)) {
-	    cnullptr	np{} ;
 	    rs = SR_NOMEM ;
 	    memclear(hop) ;
-	    if ((op->flp = new(nothrow) vecelem) != np) {
-	        if ((op->hlp = new(nothrow) vecelem) != np) {
+	    if ((op->flp = new(nt) vecelem) != np) {
+	        if ((op->hlp = new(nt) vecelem) != np) {
 		    rs = SR_OK ;
 	        } /* end if (new-vecelem) */
 		if (rs < 0) {
 		    delete op->flp ;
 		    op->flp = nullptr ;
-		}
+		} /* end if (error) */
 	    } /* end if (new-vecelem) */
 	} /* end if (non-null) */
 	return rs ;
-}
-/* end subroutine (hostsfile_ctor) */
+} /* end subroutine (hostsfile_ctor) */
 
 local int hostsfile_dtor(hostsfile *op) noex {
 	int		rs = SR_FAULT ;
@@ -123,11 +119,11 @@ local int hostsfile_dtor(hostsfile *op) noex {
 	    if (op->hlp) {
 		delete op->hlp ;
 		op->hlp = nullptr ;
-	    }
+	    } /* end if (delete) */
 	    if (op->flp) {
 		delete op->flp ;
 		op->flp = nullptr ;
-	    }
+	    } /* end if (delete) */
 	} /* end if (non-null) */
 	return rs ;
 }
@@ -138,10 +134,9 @@ local inline int hostsfile_magic(hostsfile *op,Args ... args) noex {
 	int		rs = SR_FAULT ;
 	if (op && (args && ...)) {
 	    rs = (op->magic == HOSTFILE_MAGIC) ? SR_OK : SR_NOTOPEN ;
-	}
+	} /* end */
 	return rs ;
-}
-/* end subroutine (hostsfile_magic) */
+} /* end subroutine (hostsfile_magic) */
 
 local int	hostsfile_finfiles() noex ;
 local int	hostsfile_finents() noex ;
@@ -176,7 +171,7 @@ constexpr char		arg_terms[] = {
 	0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00,
 	0x00, 0x00, 0x00, 0x00,
-} ;
+} ; /* end array */
 
 
 /* exported variables */
@@ -269,9 +264,7 @@ bad2:
 
 bad1:
 	return rs ;
-}
-/* end subroutine (hostsfile_start) */
-
+} /* end subroutine (hostsfile_start) */
 
 /* add a file to the list of files */
 int hostsfile_fileadd(HF *op,char *atfname,vecitem *eep) noex {
@@ -388,9 +381,7 @@ badmal1:
 
 badmal0:
 	return rs ;
-}
-/* end subroutine (hostsfile_fileadd) */
-
+} /* end subroutine (hostsfile_fileadd) */
 
 /* free up the resources occupied by an HF list object */
 int hostsfile_finish(HF *op) noex {
@@ -408,7 +399,7 @@ int hostsfile_finish(HF *op) noex {
 	rs1 = hostsfile_finfiles(op) ;
 	if (rs >= 0) rs = rs1 ;
 	}
-/* free up the rest of the main object data */
+	/* free up the rest of the main object data */
 	{
 	rs1 = vecitem_finish(&op->aes_std) ;
 	if (rs >= 0) rs = rs1 ;
@@ -423,8 +414,7 @@ int hostsfile_finish(HF *op) noex {
 	}
 	op->magic = 0 ;
 	return rs ;
-}
-/* end subroutine (hostsfile_finish) */
+} /* end subroutine (hostsfile_finish) */
 
 
 /* search the netgroup table for a netgroup match */
@@ -432,7 +422,7 @@ int hostsfile_allowed(HF *op,char *netgroup,char *machine,
 		char *username,char *password) noex {
 	HF_ENT	ae, *aep ;
 	vecitem		*slp ;
-	vecitem_CUR	cur ;
+	vecitem_cur	cur ;
 	time_t		daytime = time(nullptr) ;
 	int		rs ;
 	int		i ;
@@ -472,14 +462,9 @@ int hostsfile_allowed(HF *op,char *netgroup,char *machine,
 	vecitem_curbegin(slp,&cur) ;
 
 	while ((rs = vecitem_fetch(slp,&ae,&cur,cmpstdfunc,&aep)) >= 0) {
-		if (aep == nullptr) continue ;
-
-	    if (entry_mat2(aep,&ae)) 
-		break ;
-
-
+	    if (aep == nullptr) continue ;
+	    if (entry_mat2(aep,&ae)) break ;
 	} /* end while */
-
 	vecitem_curend(slp,&cur) ;
 
 /* search the RGX entries (if necessary) */
@@ -488,19 +473,14 @@ int hostsfile_allowed(HF *op,char *netgroup,char *machine,
 	    slp = &op->aes_rgx ;
 	    for (int i = 0 ; vecitem_get(slp,i,&aep) >= 0 ; i += 1) {
 	        if (aep == nullptr) continue ;
-
 	        if (aep == nullptr) continue ;
-
-	        if (entry_mat3(aep,&ae)) 
-			break ;
-
+	        if (entry_mat3(aep,&ae)) break ;
 	    } /* end for (looping through entries) */
 	} /* end if (comparing RGX entries) */
 
 ret0:
 	return rs ;
-}
-/* end subroutine (hostsfile_allowed) */
+} /* end subroutine (hostsfile_allowed) */
 
 /* search the netgroup table for any netgroup match */
 int hostsfile_anyallowed(HF *op,vecstr *ngp,vecstr *mnp,
@@ -527,8 +507,7 @@ int hostsfile_anyallowed(HF *op,vecstr *ngp,vecstr *mnp,
 
 done:
 	return rs ;
-}
-/* end subroutine (hostsfile_anyallowed) */
+} /* end subroutine (hostsfile_anyallowed) */
 
 #ifdef	COMMENT
 
@@ -554,30 +533,23 @@ int hostsfile_find(HF *op,char *netgroup,HF_ENT **sepp) noex {
 	} /* end for (looping through entries) */
 
 	return -1 ;
-}
-/* end subroutine (hostsfile_find) */
+} /* end subroutine (hostsfile_find) */
 
 #endif /* COMMENT */
 
 int hostsfile_curbegin(HF *op,HF_CUR *cp) noex {
 	if (op == nullptr) return SR_FAULT ;
-
 	if (op->magic != HOSTSFILE_MAGIC) return SR_NOTOPEN ;
-
 	cp->i = cp->j = -1 ;
 	return SR_OK ;
-}
-/* end subroutine (hostsfile_curbegin) */
+} /* end subroutine (hostsfile_curbegin) */
 
 int hostsfile_curend(HF *op,HF_CUR *cp) noex {
 	if (op == nullptr) return SR_FAULT ;
-
 	if (op->magic != HOSTSFILE_MAGIC) return SR_NOTOPEN ;
-
 	cp->i = cp->j = -1 ;
 	return SR_OK ;
-}
-/* end subroutine (hostsfile_curend) */
+} /* end subroutine (hostsfile_curend) */
 
 int hostsfile_curenum(HF *op,HF_CUR *cp,HF_ENT **sepp) noex {
 	vecitem		*slp ;
@@ -630,8 +602,7 @@ int hostsfile_curenum(HF *op,HF_CUR *cp,HF_ENT **sepp) noex {
 	} /* end if (RGX entries) */
 
 	return rs ;
-}
-/* end subroutine (hostsfile_curenum) */
+} /* end subroutine (hostsfile_curenum) */
 
 /* check if the access tables files have changed */
 int hostsfile_check(HF *op,vecitem *eep) noex {
@@ -653,8 +624,7 @@ int hostsfile_check(HF *op,vecitem *eep) noex {
 	rs = hostsfile_checkfiles(op,daytime,eep) ;
 
 	return rs ;
-}
-/* end subroutine (hostsfile_check) */
+} /* end subroutine (hostsfile_check) */
 
 
 /* private subroutines */
@@ -689,8 +659,7 @@ local int hostsfile_checkfiles(HF *op,time_t daytime,vecitem *eep) noex {
 
 	op->checktime = daytime ;
 	return (rs >= 0) ? c_changed : rs ;
-}
-/* end subroutine (hostsfile_check) */
+} /* end subroutine (hostsfile_check) */
 
 local int hostsfile_parsefile(HF *op,int fi,vecitem *eep) noex {
 	HF_FI	*fep ;
@@ -855,8 +824,7 @@ ret1:
 	bclose(fp) ;
 ret0:
 	return (rs >= 0) ? c_added : rs ;
-}
-/* end subroutine (hostsfile_parsefile) */
+} /* end subroutine (hostsfile_parsefile) */
 
 local int hostsfile_addentry(HF *op,HF_ENT *sep) noex {
 	int		rs = SR_OK ;
@@ -866,8 +834,7 @@ local int hostsfile_addentry(HF *op,HF_ENT *sep) noex {
 	    rs = vecitem_add(&op->aes_rgx,sep,szof(HF_ENT)) ;
 	}
 	return rs ;
-}
-/* end subroutine (hostsfile_addentry) */
+} /* end subroutine (hostsfile_addentry) */
 
 local int hostsfile_finents(HF *op) noex {
 	vecitem		*slp ;
@@ -884,8 +851,7 @@ local int hostsfile_finents(HF *op) noex {
 	    } /* end for */
 	} /* end for */
 	return rs ;
-}
-/* end subroutine (hostsfile_finents) */
+} /* end subroutine (hostsfile_finents) */
 
 /* free up all of the entries in this HF list associated w/ a file */
 local int hostsfile_finents(HF *op,int fi) noex {
@@ -912,8 +878,7 @@ local int hostsfile_finents(HF *op,int fi) noex {
 	    } /* end for */
 	} /* end for */
 	return rs ;
-}
-/* end subroutine (hostsfile_finents) */
+} /* end subroutine (hostsfile_finents) */
 
 /* free up all of the files in this HF list */
 local int hostsfile_finfiles(HF *op) noex {
@@ -935,8 +900,7 @@ local int hostsfile_finfiles(HF *op) noex {
 	if ((rs >= 0) && (rs2 != rsn)) rs = rs2 ;
 
 	return rs ;
-}
-/* end subroutine (hostsfile_finfiles) */
+} /* end subroutine (hostsfile_finfiles) */
 
 local int entry_start(HF_ENT *sep) noex {
     	int		rs = SR_FAULT ;
@@ -949,8 +913,7 @@ local int entry_start(HF_ENT *sep) noex {
 	    part_start(&sep->password) ;
 	}
 	return rs ;
-}
-/* end subroutine (entry_start) */
+} /* end subroutine (entry_start) */
 
 local int entry_finish(HF_ENT *sep) noex {
     	int		rs = SR_FAULT ;
@@ -962,8 +925,7 @@ local int entry_finish(HF_ENT *sep) noex {
 	    part_finish(&sep->password) ;
 	}
 	return rs ;
-}
-/* end subroutine (entry_finish) */
+} /* end subroutine (entry_finish) */
 
 local int entry_mat2(HF_ENT *e1p,HF_ENT *e2p) noex {
 
@@ -982,8 +944,7 @@ local int entry_mat2(HF_ENT *e1p,HF_ENT *e2p) noex {
 	    return false ;
 
 	return true ;
-}
-/* end subroutine (entry_mat2) */
+} /* end subroutine (entry_mat2) */
 
 local int entry_mat3(HF_ENT *e1p,HF_ENT *e2p) noex {
 	if (! part_match(&e1p->netgroup,e2p->netgroup.std))
@@ -999,16 +960,14 @@ local int entry_mat3(HF_ENT *e1p,HF_ENT *e2p) noex {
 	    return false ;
 
 	return true ;
-}
-/* end subroutine (entry_mat3) */
+} /* end subroutine (entry_mat3) */
 
 local void freeit(cchar *pp) noex {
 	if (*pp) {
 	    uc_free(*pp) ;
 	    *pp = nullptr ;
 	}
-}
-/* end subroutine (freeit) */
+} /* end subroutine (freeit) */
 
 /* compare just the 'netgroup' part of entries (used for sorting) */
 local int cmpstdfunc(HF_ENT **e1pp,HF_ENT **e2pp) noex {
@@ -1022,8 +981,7 @@ local int cmpstdfunc(HF_ENT **e1pp,HF_ENT **e2pp) noex {
 	    return -1 ;
 
 	return strcmp((*e1pp)->netgroup.std,(*e2pp)->netgroup.std) ;
-}
-/* end subroutine (cmpstdfunc) */
+} /* end subroutine (cmpstdfunc) */
 
 /* record table stuff */
 local void errline(vecitem *eep,cc *filename,inr line) noex {
@@ -1032,7 +990,6 @@ local void errline(vecitem *eep,cc *filename,inr line) noex {
 	el.filename = filename ;
 	el.line = line ;
 	vecitem_add(eep,&el,szof(HF_ERR)) ;
-}
-/* end subroutine (errline) */
+} /* end subroutine (errline) */
 
 
