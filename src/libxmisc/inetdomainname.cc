@@ -122,7 +122,7 @@ extern int	strncasecmp(cchar *,cchar *,int) ;
 
 extern "C" {
     extern char	*strshrink(char *) noex ;
-}
+} /* end extern (C) */
 
 
 /* external variables */
@@ -133,7 +133,7 @@ extern "C" {
 struct guess {
 	cchar		*node ;
 	cchar		*domain ;
-} ;
+} ; /* end struct (guess) */
 
 
 /* forward references */
@@ -374,8 +374,7 @@ int inetdomainname(char *dbuf,int dlen,cchar *un,cchar *nodename) noex {
 	} /* end if (trailing dot removal) */
 
 	return ((dn[0] != '\0') ? SR_OK : SR_NOTFOUND) ;
-}
-/* end subroutine (inetdomainname) */
+} /* end subroutine (inetdomainname) */
 
 
 /* local subroutines */
@@ -393,7 +392,6 @@ local cchar *findguess(cchar *name) noex {
 	    if (*gnp == '\0') break ;
 	} /* end for */
 	return ((ga[i].node != nullptr) ? ga[i].domain : nullptr) ;
-}
-/* end subroutine (findguess) */
+} /* end subroutine (findguess) */
 
 
