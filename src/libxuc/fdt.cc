@@ -17,12 +17,12 @@
 /* Copyright © 1998 David A­D­ Morano.  All rights reserved. */
 
 #include	<envstandards.h>	/* MUST be first to configure */
-#include	<cstddef>		/* |nullptr_t| */
-#include	<cstdlib>
-#include	<clanguage.h>
-#include	<usysbase.h>
-#include	<vecobj.h>
-#include	<localmisc.h>
+#include	<cstddef>		/* CSTD */
+#include	<cstdlib>		/* CSTD */
+#include	<clanguage.h>		/* LIBU */
+#include	<usysbase.h>		/* LIBU */
+#include	<vecobj.h>		/* LIBUC */
+#include	<localmisc.h>		/* LIBU */
 
 #include	"fdt.h"
 #include	"ucb.h"
@@ -72,7 +72,7 @@ local int fdt_ctor(FDT *op) noex {
 	        cint ne = 10 ;
 	        if ((rs = flp->start(sz,ne,0)) >= 0) {
 		    op->magic = FDT_MAGIC ;
-		}
+		} /* end */
 		if (rs < 0) {
 		    delete op->flp ;
 		    op->flp = nullptr ;
@@ -89,7 +89,7 @@ local int fdt_alloc(FDT *op,int fd,UCB *rpp) noex {
 		vecobj	*flp = op->flp ;
 	        while (fdt_getentry(op,fd,&ep) >= 0) {
 		   flp->del(0) ;
-	        }
+	        } /* end while */
 	        for (int i = 0 ; flp->get(i,&ep) >= 0 ; i += 1) {
 	            if (ep) {
 		        if (ep->fd == fd) {
@@ -100,8 +100,7 @@ local int fdt_alloc(FDT *op,int fd,UCB *rpp) noex {
 	    } /* end if (ctor) */
 	} /* end if (null) */
 	return rs ;
-}
-/* end subroutine (fdt_alloc) */
+} /* end subroutine (fdt_alloc) */
 
 local int fdt_getentry(FDT *op,int fd,FDT_ENT **rpp) noex {
 	FDT_ENT		*ep = nullptr ;
@@ -115,7 +114,6 @@ local int fdt_getentry(FDT *op,int fd,FDT_ENT **rpp) noex {
 	} /* end for */
 	if (rs >= 0) *rpp = ep ;
 	return rs ;
-}
-/* end subroutine (fdt_getentry) */
+} /* end subroutine (fdt_getentry) */
 
 
