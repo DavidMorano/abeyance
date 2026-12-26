@@ -21,12 +21,12 @@
 
 
 #include	<envstandards.h>	/* must be ordered fist to configure */
-#include	<clanguage.h>
-#include	<utypedefs.h>
-#include	<utypealiases.h>
-#include	<usysdefs.h>
-#include	<usysrets.h>
-#include	<vecobj.h>
+#include	<clanguage.h>		/* LIBU */
+#include	<utypedefs.h>		/* LIBU */
+#include	<utypealiases.h>	/* LIBU */
+#include	<usysdefs.h>		/* LIBU */
+#include	<usysrets.h>		/* LIBU */
+#include	<vecobj.h>		/* LIBUC */
 
 #include	"ucb.h"
 
@@ -39,23 +39,21 @@
 struct fdt_ent {
 	UCB		ucbp ;
 	int		fd ;
-} ;
+} ; /* end struct */
 
 struct fdt_head {
 	vecobj		*elp ;
 	uint		magic ;
-} ;
+} ; /* end struct */
 
 typedef FDT		fdt ;
 typedef FDT_ENT		fdt_ent ;
 
 EXTERNC_begin
-
-extern int	fdt_alloc(fdt *,int,UCB **) noex ;
-extern int	fdt_get(fdt *,int,UCB **) noex ;
-extern int	fdt_free(fdt *,int) noex ;
-extern int	fdt_getentry(fdt *,int,fdt_ent *) noex ;
-
+    extern int	fdt_alloc	(fdt *,int,UCB **) noex ;
+    extern int	fdt_get		(fdt *,int,UCB **) noex ;
+    extern int	fdt_free	(fdt *,int) noex ;
+    extern int	fdt_getentry	(fdt *,int,fdt_ent *) noex ;
 EXTERNC_end
 
 
